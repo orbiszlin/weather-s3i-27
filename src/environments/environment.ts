@@ -4,8 +4,8 @@
 
 export const environment = {
   production: false,
-  baseUrl: "https://api.openweathermap.org/data/2.5",
-  apiKey: "xxxxxxx"
+  baseUrl: "https://api.openweathermap.org",
+  apiKey: "aefe197dd700210a877e64ca19d47211"
 };
 
 /*

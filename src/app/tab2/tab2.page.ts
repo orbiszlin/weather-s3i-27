@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, viewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, inject, OnInit, viewChild} from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
@@ -18,6 +18,7 @@ import {Geocoding} from "../utils/services/geocoding/geocoding";
 import {GeoPlace} from "../models/geo-place.model";
 import {addIcons} from "ionicons";
 import {addCircle, addCircleOutline} from "ionicons/icons";
+import {Storage} from "../utils/services/storage/storage";
 
 @Component({
   selector: 'app-tab2',
@@ -29,6 +30,8 @@ export class Tab2Page implements OnInit {
 
   private weatherService = inject(Weather)
   private geocodingService = inject(Geocoding)
+  private storage = inject(Storage)
+  private changeDetector = inject(ChangeDetectorRef)
 
   protected searchbarElement = viewChild<IonSearchbar>('searchbar')
 
@@ -49,11 +52,15 @@ export class Tab2Page implements OnInit {
     })
   }
 
-  ngOnInit(): void {
-    // TODO: načtu z persizstentní paměti
+  async ngOnInit(): Promise<void> {
+    // get data from storage
+    this.geoPoints = await this.storage.get<{ lat: number, lon: number }[]>('places-geopoints') ?? []
+
     this.geoPoints.forEach(point => {
       this.places$.push(this.weatherService.getWeather$(point.lat, point.lon))
     })
+
+    this.changeDetector.detectChanges()
   }
 
   protected searchGeo(event: any) {
@@ -71,10 +78,16 @@ export class Tab2Page implements OnInit {
   }
 
   addToFavorite(geoPlace: GeoPlace) {
-    // clear vyhledávání
+    // clear search
     this.searchbarElement()!.value = null
     this.searchedPlaces$ = of([]);
-    // TODO: uložím do perzistentní paměti
+    // add new geopoint
+    this.geoPoints.push({
+      lat: geoPlace.lat,
+      lon: geoPlace.lon
+    });
+    // save all Geopoints to storage
+    void this.storage.set('places-geopoints', this.geoPoints)
     this.places$.push(this.weatherService.getWeather$(geoPlace.lat, geoPlace.lon))
   }
 }

@@ -8,14 +8,14 @@
 
 <ion-content [fullscreen]="true">
 
-  <ion-searchbar [debounce]="400" (ionInput)="searchGeo($event)"></ion-searchbar>
+  <ion-searchbar #searchbar [debounce]="400" (ionInput)="searchGeo($event)"></ion-searchbar>
 
   <ion-list>
     @let searchedPlaces = (searchedPlaces$ | async) ?? [];
 
     @for (geoPlace of searchedPlaces; track geoPlace.name) {
-      <ion-item>
-        <div>{{ geoPlace.name }} ({{geoPlace.state}})</div>
+      <ion-item [button]="true" [detail]="false" (click)="addToFavorite(geoPlace)">
+        <div>{{ geoPlace.name }} ({{ geoPlace.state }})</div>
         <ion-icon slot="end" name="add-circle-outline"></ion-icon>
       </ion-item>
     }
